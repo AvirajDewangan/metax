@@ -143,6 +143,36 @@ class Classifier:
 
 # ---------- fetching ----------
 
+IMG_RX = re.compile(r"<img[^>]+src=[\"']([^\"']+)[\"']", re.I)
+
+
+def entry_image(e) -> str:
+    """Best-effort story image: media:content, media:thumbnail, enclosure, or first <img>."""
+    cands = []
+    for m in e.get("media_content", []) or []:
+        if (m.get("medium") in (None, "image") or str(m.get("type", "")).startswith("image")) and m.get("url"):
+            cands.append(m["url"])
+    for m in e.get("media_thumbnail", []) or []:
+        if m.get("url"):
+            cands.append(m["url"])
+    for l in e.get("links", []) or []:
+        if l.get("rel") == "enclosure" and str(l.get("type", "")).startswith("image") and l.get("href"):
+            cands.append(l["href"])
+    for field in ("summary", "description"):
+        m = IMG_RX.search(e.get(field) or "")
+        if m:
+            cands.append(m.group(1))
+    for c in e.get("content", []) or []:
+        m = IMG_RX.search(c.get("value") or "")
+        if m:
+            cands.append(m.group(1))
+    for url in cands:
+        url = html.unescape(url.strip())
+        if url.startswith("https://") and not re.search(r"(pixel|feedburner|gravatar|1x1|spacer|emoji)", url, re.I):
+            return url[:500]
+    return ""
+
+
 def entry_time(e) -> float | None:
     for key in ("published_parsed", "updated_parsed", "created_parsed"):
         t = e.get(key)
@@ -202,6 +232,7 @@ def build_items(cfg: dict, now: float) -> tuple[list, list]:
                 "summary": clean_text(body, 320),
                 "source": source,
                 "url": link,
+                "image": entry_image(e),
                 "published": datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 "beat": beat,
                 "defense": defense,

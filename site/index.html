@@ -4,229 +4,337 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>metax: chip news</title>
+<meta name="description" content="Live semiconductor, RTL, embedded and FPGA news with a defense lens, refreshed every 30 minutes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,300;6..12,400;6..12,600;6..12,700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: a weekly trade paper for chip engineers, dense and ordered
-   IDEA the front page of a silicon trade weekly, its sections laid out like a die floorplan
-   PICTURE an SoC die with bond pads; each block is a news beat sized to its share of stories, click to filter
-   COLOUR white ground, ink #121212, red #e3120b for defense and the masthead tab, slate #2e6f8e for beats, pale #e3ecf0 panels
-   TYPE Source Serif 4 600 headlines + Inter text
-   LAYOUT laptop: masthead, die band, lead story beside defense lens column, then the feed; phone: stacked in that order */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e9eef0);--mute:light-dark(#4a5258,#a7b3ba);--rule:light-dark(#d5dde1,#2a3a43);--panel:light-dark(#e3ecf0,#17252c);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#7cc0de);--die:light-dark(#c9d8df,#22343d);--pad:light-dark(#9fb3bd,#3b5461)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE  a sensor-company front page turned news wire: calm, precise, a lot of air
+   IDEA   a product site for silicon, where every section is a feed
+   PICTURE the die floorplan in the hero (beats as blocks) and photo-topped story cards
+   COLOUR  near-black #141413 and warm paper #f5f4f1 in alternating bands, vermilion #c8402a for marks
+   TYPE    Nunito Sans light/semibold two-tone headlines, JetBrains Mono for small labels
+   LAYOUT  ticker, sticky header, dark hero (headline, lead story beside floorplan), light defense carousel, feed grid, dark footer */
+:root{--ink:#141413;--deep:#0d0d0d;--paper:#f2f1ee;--sand:#f5f4f1;--stone:#8a8780;--mid:#55534f;--red:#c8402a;--red2:#ec6440;--lineD:rgba(242,241,238,.12);--lineL:rgba(20,20,19,.12);color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:24px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.serif{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em}
-header.band{padding-bottom:18px;border-bottom:1px solid var(--rule)}
-.mast{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 28px;justify-content:space-between}
-.tab{display:inline-block;background:var(--red);color:#fff;font:700 14px/1 Inter,sans-serif;padding:8px 12px 7px;margin-bottom:10px}
-h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0;text-wrap:balance}
-.dek{margin:6px 0 0;color:var(--mute);max-width:60ch}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.tools input{font:16px Inter,sans-serif;height:44px;padding:0 14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);width:min(300px,100%)}
-.tools input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
-.lens{font:600 15px Inter,sans-serif;height:44px;padding:0 16px;border:1px solid var(--red);background:var(--bg);color:var(--red);cursor:pointer}
-.lens[aria-pressed=true]{background:var(--red);color:#fff}
-.status{font-size:13px;color:var(--red);margin-top:12px}
+button{font:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.mono{font:500 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.dot{display:inline-block;width:6px;height:6px;background:var(--red);margin-right:8px;vertical-align:1px}
+:focus-visible{outline:2px solid var(--red2);outline-offset:3px}
+
+/* ticker */
+.ticker{background:var(--deep);color:var(--paper);height:32px;overflow:hidden;font-size:13px;border-bottom:1px solid var(--lineD)}
+.track{display:flex;width:max-content;height:100%;align-items:center;animation:tick 90s linear infinite}
+.ticker:hover .track{animation-play-state:paused}
+.tk{display:flex;align-items:center;gap:10px;padding:0 22px;white-space:nowrap}
+.tk .mono{color:var(--red2)}
+.tk em{font:italic 700 13px Georgia,"Times New Roman",serif}
+.tk a{text-decoration:none;color:rgba(242,241,238,.85)}
+.tk a.rd{color:var(--paper);font-weight:600;border-bottom:1px solid var(--red2)}
+.tk::after{content:"";width:5px;height:5px;background:var(--red);margin-left:12px}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(20,20,19,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--paper);border-bottom:1px solid var(--lineD)}
+.bar{display:flex;align-items:center;gap:20px;min-height:60px}
+.brand{flex:none;display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:-.03em}
+.mark{width:26px;height:26px;background:var(--paper);position:relative;flex:none}
+.mark::before,.mark::after{content:"";position:absolute;left:5px;right:5px;top:12px;height:2px;background:var(--ink);transform:rotate(45deg)}
+.mark::after{transform:rotate(-45deg)}
+.mark i{position:absolute;right:-3px;bottom:-3px;width:7px;height:7px;background:var(--red)}
+nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;background:none;border:0;color:rgba(242,241,238,.78);font-size:14px;font-weight:600;padding:0 12px;min-height:44px;cursor:pointer;white-space:nowrap}
+nav button:hover,nav button[aria-pressed=true]{color:var(--paper)}
+nav button[aria-pressed=true]{box-shadow:inset 0 -2px 0 var(--red2)}
+.tools{display:flex;gap:10px;align-items:center}
+.search{position:relative}
+.search input{font:16px "Nunito Sans",sans-serif;height:40px;width:210px;padding:0 12px 0 34px;background:transparent;border:1px solid var(--lineD);color:var(--paper)}
+.search input::placeholder{color:rgba(242,241,238,.45)}
+.search svg{position:absolute;left:11px;top:12px;width:16px;height:16px;stroke:rgba(242,241,238,.6);fill:none;stroke-width:1.6}
+.btn{display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 14px;border:1px solid rgba(242,241,238,.35);background:transparent;color:var(--paper);font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--paper)}
+.btn .sq{width:7px;height:7px;background:var(--red)}
+.btn[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.btn.lightbg{border-color:rgba(20,20,19,.3);color:var(--ink)}
+.btn.lightbg:hover{border-color:var(--ink)}
+.arrow{font-size:15px;line-height:1}
+
+/* headings */
+.h{margin:0;font-weight:300;letter-spacing:-.035em;line-height:1.02;text-wrap:balance}
+.h b{display:block;font-weight:600}
+.h .pt{color:var(--red)}
+.dark .h{color:rgba(242,241,238,.55)}.dark .h b{color:var(--paper)}
+.light .h{color:var(--stone)}.light .h b{color:var(--ink)}
+h1.h{font-size:clamp(40px,6.6vw,92px)}
+h2.h{font-size:clamp(32px,4.6vw,60px)}
+
+/* hero */
+.dark{background:var(--ink);color:var(--paper)}
+.hero{padding:clamp(40px,6vw,88px) 0 clamp(40px,5vw,72px)}
+.herogrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,4vw,64px);margin-top:clamp(32px,4vw,56px);align-items:start}
+.lead .mono{color:var(--red2)}
+.lead h2{font-size:clamp(26px,2.7vw,36px);line-height:1.12;letter-spacing:-.025em;font-weight:600;margin:14px 0 12px;text-wrap:balance}
+.lead h2 a{text-decoration:none}.lead h2 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.lead p{color:rgba(242,241,238,.7);font-size:16px;margin:0 0 14px;max-width:60ch}
+.lead .meta{color:rgba(242,241,238,.5);font-size:13px;margin-bottom:22px}
+.leadimg{aspect-ratio:16/9;margin-bottom:20px;overflow:hidden;background:#1c1c1a}
+.leadimg img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* floorplan */
+.die{position:relative;padding:20px;background:#1c1c1a;border:1px solid var(--lineD);background-image:repeating-linear-gradient(90deg,#3a3936 0 8px,transparent 8px 22px),repeating-linear-gradient(90deg,#3a3936 0 8px,transparent 8px 22px),repeating-linear-gradient(0deg,#3a3936 0 8px,transparent 8px 22px),repeating-linear-gradient(0deg,#3a3936 0 8px,transparent 8px 22px);background-size:100% 6px,100% 6px,6px 100%,6px 100%;background-position:0 5px,0 calc(100% - 5px),5px 0,calc(100% - 5px) 0;background-repeat:no-repeat}
+.diecap{display:flex;justify-content:space-between;color:rgba(242,241,238,.5);margin:0 0 12px}
+.core{display:grid;gap:6px;grid-template-columns:1.25fr 1fr 1fr;grid-template-areas:"rtl emb fpga" "rtl ind def";min-height:300px}
+.blk{display:flex;flex-direction:column;justify-content:space-between;gap:10px;text-align:left;padding:14px;border:1px solid var(--lineD);background:var(--ink);color:var(--paper);cursor:pointer;background-image:linear-gradient(rgba(242,241,238,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(242,241,238,.035) 1px,transparent 1px);background-size:12px 12px;transition:border-color .2s}
+.blk:hover{border-color:rgba(242,241,238,.4)}
+.blk[aria-pressed=true]{border-color:var(--red2);box-shadow:inset 0 0 0 1px var(--red2)}
+.blk .nm{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.blk .nm .mono{color:rgba(242,241,238,.45);font-size:10px}
+.blk .ct{font-weight:300;font-size:clamp(34px,3.4vw,48px);line-height:1;letter-spacing:-.04em}
+.blk.def .ct{color:var(--red2)}
+.blk .hl{font-size:13px;color:rgba(242,241,238,.55);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.blk .meter{height:2px;background:var(--lineD)}.blk .meter i{display:block;height:100%;background:var(--paper)}.blk.def .meter i{background:var(--red2)}
+
+/* light sections */
+.light{background:var(--sand)}
+.sec{padding:clamp(56px,7vw,112px) 0}
+.sechead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:clamp(24px,3vw,40px)}
+.arrows{display:flex;gap:6px}
+.arrows button{width:40px;height:40px;border:1px solid var(--lineL);background:transparent;cursor:pointer;font-size:16px;color:var(--ink)}
+.arrows button:hover{border-color:var(--ink)}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(220px,22vw,280px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.rail::-webkit-scrollbar{display:none}
+.rail .card{scroll-snap-align:start}
+.rail .thumb{aspect-ratio:4/5}
+.prog{height:1px;background:var(--lineL);margin-top:28px;position:relative}
+.prog i{position:absolute;left:0;top:-1px;height:3px;width:20%;background:var(--red);transition:left .15s}
+
+/* cards */
+.card{display:flex;flex-direction:column;text-decoration:none;color:var(--ink)}
+.thumb{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--ink);margin-bottom:14px}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.card:hover .thumb img{transform:scale(1.03)}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:14px;color:rgba(242,241,238,.6);background:var(--ink);background-image:linear-gradient(rgba(200,64,42,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(200,64,42,.16) 1px,transparent 1px);background-size:14px 14px}
+.ph b{font-weight:300;font-size:30px;letter-spacing:-.04em;color:rgba(242,241,238,.85);line-height:1.05}
+.ph .mono{display:flex;align-items:center}
+.card .kick{display:flex;align-items:center;color:var(--mid);margin-bottom:8px}
+.card .kick.d{color:var(--red)}
+.card .new{margin-left:8px;color:var(--red)}
+.card h3{font-size:18px;line-height:1.25;letter-spacing:-.015em;font-weight:600;margin:0 0 8px}
+.card:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.card p{font-size:14px;color:var(--mid);margin:0 0 10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .meta{font-size:13px;color:var(--stone);margin-top:auto}
+.card .meta em{font-style:italic;font-family:Georgia,serif;font-weight:700;color:var(--mid)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:44px 24px}
+.feedhead .cnt{color:var(--stone)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:-8px 0 32px}
+.chips button{height:34px;padding:0 12px;border:1px solid var(--lineL);background:transparent;font-size:14px;font-weight:600;color:var(--mid);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.empty{color:var(--stone);padding:24px 0}
+.status{color:var(--red2);font-size:13px;margin-top:16px}
 .status:empty{display:none}
-.dieband{background:var(--panel)}
-.diehead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.diehead h2{font-size:22px;margin:0}
-.diehead button{font:500 14px Inter,sans-serif;background:none;border:0;color:var(--slate);cursor:pointer;min-height:44px;padding:0 4px;text-decoration:underline}
-.die{position:relative;padding:22px;background:var(--die);border-radius:4px;background-image:repeating-linear-gradient(90deg,var(--pad) 0 10px,transparent 10px 26px),repeating-linear-gradient(90deg,var(--pad) 0 10px,transparent 10px 26px),repeating-linear-gradient(0deg,var(--pad) 0 10px,transparent 10px 26px),repeating-linear-gradient(0deg,var(--pad) 0 10px,transparent 10px 26px);background-size:100% 9px,100% 9px,9px 100%,9px 100%;background-position:0 4px,0 calc(100% - 4px),4px 0,calc(100% - 4px) 0;background-repeat:no-repeat}
-.core{display:grid;gap:6px;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:minmax(120px,auto) minmax(120px,auto);grid-template-areas:"rtl emb fpga" "rtl ind def";min-height:280px}
-.blk{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px;text-align:left;padding:14px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;background-image:linear-gradient(color-mix(in srgb,var(--slate) 8%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--slate) 8%,transparent) 1px,transparent 1px);background-size:14px 14px}
-.blk:hover{border-color:var(--slate)}
-.blk[aria-pressed=true]{outline:3px solid var(--slate);outline-offset:-3px}
-.blk.def{border-color:color-mix(in srgb,var(--red) 50%,transparent)}
-.blk.def[aria-pressed=true]{outline-color:var(--red)}
-.blk .nm{font:600 15px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px}
-.blk .ct{font:700 clamp(28px,3.4vw,40px)/1 "Source Serif 4",Georgia,serif;color:var(--slate)}
-.blk.def .ct{color:var(--red)}
-.blk .hl{font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.blk .meter{height:4px;background:var(--rule)}.blk .meter i{display:block;height:100%;background:var(--slate)}.blk.def .meter i{background:var(--red)}
-.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px;align-items:start}
-.lead .kick,.card .kick{font:600 13px Inter,sans-serif;color:var(--slate)}
-.kick.d{color:var(--red)}
-.lead h2{font-size:clamp(30px,3.6vw,44px);line-height:1.08;margin:6px 0 12px;text-wrap:balance}
-.lead h2 a,.card h3 a{text-decoration:none}.lead h2 a:hover,.card h3 a:hover{text-decoration:underline}
-.lead p{font-size:17px;max-width:68ch;margin:0 0 12px}
-.meta{font-size:13px;color:var(--mute)}
-.angle{border-left:3px solid var(--red);padding:8px 0 8px 14px;margin:14px 0 0;font-size:15px}
-.angle b{color:var(--red);font-weight:600}
-aside h2{font-size:22px;margin:0 0 4px;color:var(--red)}
-aside .sub{font-size:13px;color:var(--mute);margin:0 0 10px}
-aside ol{list-style:none;margin:0;padding:0}
-aside li{padding:12px 0;border-top:1px solid var(--rule)}
-aside li a{font:600 16px/1.3 "Source Serif 4",Georgia,serif;text-decoration:none}
-aside li a:hover{text-decoration:underline}
-aside li p{margin:4px 0 0;font-size:14px;color:var(--mute)}
-.feedhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:8px}
-.feedhead h2{font-size:26px;margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:0 28px}
-.card{padding:16px 0 18px;border-bottom:1px solid var(--rule)}
-.card h3{font:600 19px/1.25 "Source Serif 4",Georgia,serif;margin:4px 0 8px;letter-spacing:-.01em}
-.card p{margin:0 0 8px;font-size:15px}
-.card .angle{font-size:14px;margin-top:8px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.tags span{font-size:13px;background:var(--panel);padding:2px 8px}
-.empty{padding:28px 0;color:var(--mute)}
-footer{background:var(--panel);font-size:14px;color:var(--mute)}
-footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 40px}
-footer h3{font:600 16px Inter,sans-serif;color:var(--ink);margin:0 0 6px}
-footer p{margin:0 0 8px}
-@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.core{grid-template-columns:1fr 1fr;grid-template-areas:"rtl rtl" "emb fpga" "ind def";min-height:0}.blk{padding:12px}.die{padding:16px}.blk .hl{display:none}.blk .nm .meta{display:none}}
-@media(prefers-reduced-motion:no-preference){.blk .meter i{transition:width .5s ease}}
-</style>
-<style>
-.more{height:1px;margin-top:24px}
-.loading{text-align:center;font-size:13px;color:var(--mute);padding:16px 0 0}
+.more{height:1px}
+.loading{text-align:center;color:var(--stone);padding:36px 0 0}
 .loading[hidden]{display:none}
-.fresh{display:inline-block;font:600 12px Inter,sans-serif;color:#fff;background:var(--slate);padding:1px 6px;margin-left:6px;vertical-align:2px}
-.dterms{font-size:13px;color:var(--red);margin-top:6px}
-.feeds{width:100%;border-collapse:collapse;font-size:13px}
-.feeds td,.feeds th{text-align:left;padding:4px 8px 4px 0;border-bottom:1px solid var(--rule);font-weight:400}
-.feeds th{font-weight:600;color:var(--ink)}
-.feeds .bad{color:var(--red)}
-.feeds td.n{text-align:right;font-variant-numeric:tabular-nums}
-details summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px}
+
+/* footer */
+footer{padding:clamp(56px,7vw,104px) 0 32px}
+.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:32px 48px;margin:clamp(40px,5vw,64px) 0 48px}
+.fcols h4{margin:0 0 12px;color:var(--red2)}
+.fcols p,.fcols li{color:rgba(242,241,238,.65);font-size:14px;margin:0 0 8px}
+.fcols ul{list-style:none;margin:0;padding:0}
+.fcols li button{background:none;border:0;color:inherit;padding:0;cursor:pointer;font-size:14px;min-height:28px}
+.fcols li button:hover{color:var(--paper)}
+.legal{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--lineD);padding-top:20px;color:rgba(242,241,238,.45)}
+
+@media(max-width:980px){.search input{width:150px}}
+@media(max-width:860px){.herogrid{grid-template-columns:minmax(0,1fr)}.bar{flex-wrap:wrap;padding-top:8px;padding-bottom:4px}nav{order:3;width:100%;margin-left:-12px}.tools{margin-left:auto}}
+@media(max-width:600px){.core{grid-template-columns:1fr 1fr;grid-template-areas:"rtl rtl" "emb fpga" "ind def";min-height:0}.blk .hl,.blk .nm .mono{display:none}.search input{width:120px}.btn .lbl{display:none}.die{padding:14px}}
+@media(prefers-reduced-motion:reduce){.track{animation:none}.ticker{overflow-x:auto}.thumb img{transition:none}}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
-  <div class="mast">
-    <div>
-      <span class="tab">metax</span>
-      <h1 class="serif">RTL, embedded and the chips behind defense</h1>
-      <p class="dek">Live headlines from chip-design, embedded and defense-electronics sources, sorted by beat and refreshed every 30 minutes.</p>
-    </div>
-    <div class="tools">
-      <label for="q" style="position:absolute;left:-9999px">Search stories</label>
-      <input id="q" type="search" placeholder="Search: RISC-V, rad-hard, Agilex…" autocomplete="off">
-      <button id="lens" class="lens" aria-pressed="false" type="button">Defense lens</button>
-    </div>
+<div class="ticker" aria-label="Latest headlines"><div class="track" id="track"></div></div>
+
+<header><div class="wrap bar">
+  <a class="brand" href="#top" id="top"><span class="mark"><i></i></span>metax</a>
+  <nav aria-label="Beats" id="nav"></nav>
+  <div class="tools">
+    <label class="search"><span style="position:absolute;left:-9999px">Search stories</span><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5"/><path d="M11 11l4 4"/></svg><input id="q" type="search" placeholder="Search" autocomplete="off"></label>
+    <button class="btn" id="lens" type="button" aria-pressed="false" aria-label="Defense lens" title="Defense lens"><span class="sq"></span><span class="lbl">Defense lens</span></button>
   </div>
-  <div class="status" id="status" aria-live="polite"></div>
 </div></header>
 
-<section class="band dieband" aria-label="News beats"><div class="wrap">
-  <div class="diehead"><h2 class="serif">The floorplan: last 7 days by beat</h2><button id="all" type="button">Show every beat</button></div>
-  <div class="die"><div class="core" id="core"></div></div>
+<section class="dark hero"><div class="wrap">
+  <h1 class="h">Signals from silicon,<b>resolved every 30 minutes<span class="pt">.</span></b></h1>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="herogrid">
+    <article class="lead" id="lead"></article>
+    <div>
+      <div class="diecap mono"><span><span class="dot"></span>Floorplan · last 7 days</span><span id="weekcount"></span></div>
+      <div class="die"><div class="core" id="core"></div></div>
+    </div>
+  </div>
 </div></section>
 
-<main class="band"><div class="wrap">
-  <div class="top">
-    <article class="lead" id="lead"></article>
-    <aside aria-label="Defense lens">
-      <h2 class="serif">Defense lens</h2>
-      <p class="sub">Newest stories that mention military, space or trusted-supply terms.</p>
-      <ol id="dlist"></ol>
-    </aside>
+<section class="light sec" aria-label="Defense lens"><div class="wrap">
+  <div class="sechead">
+    <h2 class="h">Where chips meet<b>national security<span class="pt">.</span></b></h2>
+    <div class="arrows"><button type="button" id="prev" aria-label="Previous">←</button><button type="button" id="next" aria-label="Next">→</button></div>
   </div>
-  <div style="height:36px"></div>
-  <div class="feedhead"><h2 class="serif" id="feedtitle">All stories</h2><span class="meta" id="count"></span></div>
+  <div class="rail" id="rail"></div>
+  <div class="prog"><i id="progbar"></i></div>
+</div></section>
+
+<section class="light sec" style="padding-top:0" id="feedsec" aria-label="All stories"><div class="wrap">
+  <div class="sechead feedhead">
+    <h2 class="h" id="feedtitle">Everything on the wire<b>this month<span class="pt">.</span></b></h2>
+    <span class="mono cnt" id="count"></span>
+  </div>
+  <div class="chips" id="chips"></div>
   <div class="grid" id="feed"></div>
   <div class="more" id="more" aria-hidden="true"></div>
-  <p class="loading" id="loading" hidden>Loading more stories…</p>
-</div></main>
+  <p class="loading mono" id="loading" hidden>Loading more stories</p>
+</div></section>
 
-<footer class="band"><div class="wrap cols">
-  <div><h3>How it updates</h3><p>A GitHub Actions job reads the RSS feeds every 30 minutes, sorts each story into a beat by keyword and publishes the result. Headlines and teasers are the sources' own; every story links to the original.</p><p>The page checks for a new edition every 5 minutes while it is open.</p></div>
-  <div><h3>Beats</h3><p>RTL &amp; EDA: design, verification, synthesis, P&amp;R tools. Embedded: MCUs, MPUs, RTOS. FPGA &amp; RISC-V: programmable logic and open cores. Industry: fabs, memory, trade. Defense: rad-hard, trusted supply, military programs.</p><p>The defense lens is keyword-based, so treat it as a pointer, not an assessment.</p></div>
+<footer class="dark"><div class="wrap">
+  <h2 class="h">Never miss<b>a clock edge<span class="pt">.</span></b></h2>
+  <div class="fcols">
+    <div><h4 class="mono">Beats</h4><ul id="fbeats"></ul></div>
+    <div><h4 class="mono">How it works</h4><p>Every 30 minutes a GitHub Action reads chip-design, embedded and defense-electronics feeds, sorts each story into a beat by keyword and publishes this page.</p><p>Open pages check for a new edition every 5 minutes.</p></div>
+    <div><h4 class="mono">Defense lens</h4><p>Stories are flagged when they mention military, space or trusted-supply terms. It is a keyword pointer, not an assessment.</p></div>
+    <div><h4 class="mono">Sources</h4><p>Headlines, teasers and images belong to their publishers. Every story links to the original article.</p></div>
+  </div>
+  <div class="legal mono"><span>metax · chip news</span><span>RTL · Embedded · FPGA · Defense</span></div>
 </div></footer>
 
 <script>
 {
 const BEATS=[
-  {id:'rtl',name:'RTL & EDA'},
-  {id:'embedded',name:'Embedded & MCU',area:'emb'},
-  {id:'fpga',name:'FPGA & RISC-V'},
-  {id:'industry',name:'Industry & trade',area:'ind'},
-  {id:'defense',name:'Defense',area:'def'}
+  {id:'rtl',name:'RTL & EDA',short:'RTL & EDA'},
+  {id:'embedded',name:'Embedded & MCU',short:'Embedded',area:'emb'},
+  {id:'fpga',name:'FPGA & RISC-V',short:'FPGA & RISC-V'},
+  {id:'industry',name:'Industry & trade',short:'Industry',area:'ind'},
+  {id:'defense',name:'Defense',short:'Defense',area:'def'}
 ];
-const PAGE=60,DAY=864e5;
+const PAGE=48,DAY=864e5;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
-const beatName=id=>(BEATS.find(b=>b.id===id)||{name:id}).name;
+const beat=id=>BEATS.find(b=>b.id===id)||{id,name:id,short:id};
 const tsOf=a=>{const t=Date.parse(a.published);return isNaN(t)?0:t};
 const ago=t=>{if(!t)return '';const m=Math.round((Date.now()-t)/6e4);if(m<1)return 'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';return new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
 let saved={};
-try{saved=JSON.parse(localStorage.getItem('sd-live')||'{}')}catch(e){}
-const state={beat:saved.beat||'',lens:!!saved.lens,q:'',items:[],generated:'',feeds:[],shown:PAGE,loaded:false,etag:''};
-const save=()=>{try{localStorage.setItem('sd-live',JSON.stringify({beat:state.beat,lens:state.lens}))}catch(e){}};
-const kick=a=>`<span class="kick${a.beat==='defense'?' d':''}">${esc(beatName(a.beat))}</span>${Date.now()-tsOf(a)<3*36e5?'<span class="fresh">New</span>':''}`;
-const link=(a,inner)=>{const u=safeUrl(a.url);return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${inner}</a>`:inner};
-const dterms=a=>a.defense&&a.beat!=='defense'&&(a.defense_terms||[]).length?`<div class="dterms">Defense link: ${a.defense_terms.map(esc).join(', ')}</div>`:'';
+try{saved=JSON.parse(localStorage.getItem('metax-view')||'{}')}catch(e){}
+const state={beat:saved.beat||'',lens:!!saved.lens,q:'',items:[],generated:'',shown:PAGE,loaded:false,hasMore:false};
+const save=()=>{try{localStorage.setItem('metax-view',JSON.stringify({beat:state.beat,lens:state.lens}))}catch(e){}};
+
+const thumb=(a,big)=>{const u=safeUrl(a.image);const b=beat(a.beat);
+  const ph=`<div class="ph"><span class="mono"><span class="dot"></span>${esc(b.short)}</span><b>${esc(a.source)}</b></div>`;
+  return `<div class="thumb">${ph}${u?`<img src="${esc(u)}" alt="" loading="${big?'eager':'lazy'}" referrerpolicy="no-referrer" decoding="async">`:''}</div>`};
+const card=a=>{const u=safeUrl(a.url);const fresh=Date.now()-tsOf(a)<3*36e5;
+  return `<a class="card" href="${esc(u||'#')}" target="_blank" rel="noopener">${thumb(a)}<span class="kick mono${a.defense?' d':''}">${a.defense?'<span class="dot"></span>':''}${esc(beat(a.beat).short)}${fresh?'<span class="new">· New</span>':''}</span><h3>${esc(a.title)}</h3>${a.summary?`<p>${esc(a.summary)}</p>`:''}<span class="meta"><em>${esc(a.source)}</em> · ${esc(ago(tsOf(a)))}</span></a>`};
+
 function matches(a){
   if(state.beat&&a.beat!==state.beat)return false;
   if(state.lens&&!a.defense)return false;
   if(state.q){const s=(a.title+' '+a.summary+' '+(a.tags||[]).join(' ')+' '+a.source).toLowerCase();if(!s.includes(state.q))return false}
   return true;
 }
+function pickLead(list){
+  const recent=list.filter(a=>Date.now()-tsOf(a)<DAY);
+  const pool=recent.length?recent:list.slice(0,10);
+  return pool.reduce((best,a)=>!best||(a.score||0)+(a.image?1:0)>(best.score||0)+(best.image?1:0)?a:best,null);
+}
+function renderTicker(){
+  const top=state.items.slice(0,14);
+  if(!top.length){$('track').innerHTML='';return}
+  const one=top.map(a=>{const u=safeUrl(a.url);return `<span class="tk"><span class="mono">${a.defense?'Defense':'Latest'}</span><em>${esc(a.source)}</em><a href="${esc(u)}" target="_blank" rel="noopener" tabindex="-1">${esc(a.title)}</a><a class="rd" href="${esc(u)}" target="_blank" rel="noopener">Read →</a></span>`}).join('');
+  $('track').innerHTML=one+one.replace(/<a class="rd"/g,'<a class="rd" tabindex="-1" aria-hidden="true"');
+}
+function renderNav(){
+  const btn=(b,cls)=>`<button type="button" data-beat="${b.id}" aria-pressed="${state.beat===b.id}">${esc(b.short)}</button>`;
+  $('nav').innerHTML=BEATS.map(b=>btn(b)).join('');
+  $('chips').innerHTML=`<button type="button" data-beat="" aria-pressed="${!state.beat}">All</button>`+BEATS.map(b=>`<button type="button" data-beat="${b.id}" aria-pressed="${state.beat===b.id}">${esc(b.name)}</button>`).join('');
+  $('fbeats').innerHTML=BEATS.map(b=>`<li><button type="button" data-beat="${b.id}">${esc(b.name)}</button></li>`).join('');
+  $('lens').setAttribute('aria-pressed',state.lens);
+}
 function renderDie(){
   const week=state.items.filter(a=>Date.now()-tsOf(a)<7*DAY),total=week.length||1;
+  $('weekcount').textContent=week.length?week.length+' stories':'';
   $('core').innerHTML=BEATS.map(b=>{
     const list=week.filter(a=>a.beat===b.id),n=list.length,pct=Math.round(n/total*100);
     return `<button type="button" class="blk${b.id==='defense'?' def':''}" style="grid-area:${b.area||b.id}" data-beat="${b.id}" aria-pressed="${state.beat===b.id}">
-      <span class="nm"><span>${esc(b.name)}</span><span class="meta">${pct}%</span></span>
+      <span class="nm"><span>${esc(b.name)}</span><span class="mono">${pct}%</span></span>
       <span class="ct">${n}</span>
       <span class="hl">${list[0]?esc(list[0].title):'No stories this week'}</span>
       <span class="meter"><i style="width:${pct}%"></i></span></button>`}).join('');
 }
-function pickLead(list){
-  const recent=list.filter(a=>Date.now()-tsOf(a)<DAY);
-  const pool=recent.length?recent:list.slice(0,10);
-  return pool.reduce((best,a)=>!best||(a.score||0)>(best.score||0)?a:best,null);
+function renderLead(){
+  const lead=pickLead(state.items);
+  if(!lead){$('lead').innerHTML=`<p class="mono" style="color:rgba(242,241,238,.5)">${state.loaded?'No stories yet':'Loading the wire'}</p>`;return null}
+  const u=safeUrl(lead.url),img=safeUrl(lead.image);
+  $('lead').innerHTML=`${img?`<div class="leadimg"><img src="${esc(img)}" alt="" referrerpolicy="no-referrer"></div>`:''}<span class="mono"><span class="dot"></span>Lead story · ${esc(beat(lead.beat).name)}</span><h2>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(lead.title)}</a>`:esc(lead.title)}</h2>${lead.summary?`<p>${esc(lead.summary)}</p>`:''}<div class="meta">${esc(lead.source)} · ${esc(ago(tsOf(lead)))}</div>${u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Read the story <span class="arrow">→</span></a>`:''}`;
+  return lead;
 }
+function renderRail(){
+  const d=state.items.filter(a=>a.defense).slice(0,16);
+  $('rail').innerHTML=d.map(card).join('')||'<p class="empty">No defense-related stories yet.</p>';
+  updateProg();
+}
+function renderAll(){renderTicker();renderRail();renderLead();render()}
 function render(){
-  renderDie();
-  $('lens').setAttribute('aria-pressed',state.lens);
+  renderNav();renderDie();
   const list=state.items.filter(matches);
-  const lead=pickLead(list);
-  $('lead').innerHTML=lead?`${kick(lead)}<h2 class="serif">${link(lead,esc(lead.title))}</h2>${lead.summary?`<p>${esc(lead.summary)}</p>`:''}<div class="meta">${esc(lead.source)} · ${esc(ago(tsOf(lead)))}</div>${dterms(lead)}`:
-    `<p class="empty">${state.loaded?'No stories match this view. Try another beat or clear the search.':'Stories will appear here once the feed loads.'}</p>`;
-  const d=state.items.filter(a=>a.defense&&(!state.q||matches({...a,beat:state.beat||a.beat})));
-  $('dlist').innerHTML=d.slice(0,7).map(a=>`<li>${link(a,esc(a.title))}<p>${esc(a.source)} · ${esc(ago(tsOf(a)))}</p></li>`).join('')||'<li class="meta">No defense-related stories yet.</li>';
-  const rest=list.filter(a=>a!==lead);
-  $('feed').innerHTML=rest.slice(0,state.shown).map(a=>`<article class="card">${kick(a)}<h3>${link(a,esc(a.title))}</h3>${a.summary?`<p>${esc(a.summary)}</p>`:''}<div class="meta">${esc(a.source)} · ${esc(ago(tsOf(a)))}</div>${dterms(a)}${(a.tags||[]).length?`<div class="tags">${a.tags.slice(0,4).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</article>`).join('')||(lead?'':'<p class="empty">Nothing here yet.</p>');
-  state.hasMore=rest.length>state.shown;
+  $('feed').innerHTML=list.slice(0,state.shown).map(card).join('')||`<p class="empty">${state.loaded?'No stories match this view. Try another beat or clear the search.':''}</p>`;
+  state.hasMore=list.length>state.shown;
   $('loading').hidden=!state.hasMore;
-  const parts=[state.beat?beatName(state.beat):'All stories'];if(state.lens)parts.push('defense lens');
-  $('feedtitle').textContent=parts.join(', ');
+  const filtered=state.beat||state.lens||state.q;
+  $('feedtitle').innerHTML=filtered?`${esc(state.beat?beat(state.beat).name:'All beats')}<b>${state.lens?'through the defense lens':(state.q?'matching “'+esc(state.q)+'”':'this month')}<span class="pt">.</span></b>`:'Everything on the wire<b>this month<span class="pt">.</span></b>';
   $('count').textContent=`${list.length} of ${state.items.length} stories`;
 }
-function renderMeta(){$('status').textContent=''}
+function setBeat(id,scroll){state.beat=state.beat===id&&id?'':id;state.shown=PAGE;save();render();if(scroll)$('feedsec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-beat]');if(!b)return;setBeat(b.dataset.beat,!b.closest('#chips'))});
+$('lens').addEventListener('click',()=>{state.lens=!state.lens;state.shown=PAGE;save();render();$('feedsec').scrollIntoView({behavior:'smooth'})});
+let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{state.q=e.target.value.trim().toLowerCase();state.shown=PAGE;render()},180)});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')$('feedsec').scrollIntoView({behavior:'smooth'})});
+// broken images fall back to the placeholder underneath
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'){const w=t.closest('.leadimg');t.remove();if(w)w.remove()}},true);
+// defense rail
+const rail=$('rail');
+function updateProg(){const max=rail.scrollWidth-rail.clientWidth;const w=max>0?Math.max(12,rail.clientWidth/rail.scrollWidth*100):100;$('progbar').style.width=w+'%';$('progbar').style.left=(max>0?rail.scrollLeft/max*(100-w):0)+'%'}
+rail.addEventListener('scroll',updateProg,{passive:true});
+const step=()=>{const c=rail.querySelector('.card');return c?c.getBoundingClientRect().width+16:300};
+$('prev').addEventListener('click',()=>rail.scrollBy({left:-step()*2,behavior:'smooth'}));
+$('next').addEventListener('click',()=>rail.scrollBy({left:step()*2,behavior:'smooth'}));
+rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight')rail.scrollBy({left:step()});if(e.key==='ArrowLeft')rail.scrollBy({left:-step()})});
+const ro=new ResizeObserver(updateProg);ro.observe(rail);
+// infinite scroll
+const moreEl=$('more');
+const moreObs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&state.hasMore){state.shown+=PAGE;render();moreObs.unobserve(moreEl);moreObs.observe(moreEl)}},{rootMargin:'0px 0px 700px 0px'});
+moreObs.observe(moreEl);
+
 async function load(){
   try{
     const r=await fetch('data/news.json',{cache:'no-cache'});
     if(!r.ok)throw new Error('HTTP '+r.status);
     const data=await r.json();
-    if(data.generated===state.generated){render();renderMeta();return}
-    state.items=(Array.isArray(data.items)?data.items:[]).map(v=>({id:String(v.id||''),title:String(v.title||''),summary:String(v.summary||''),source:String(v.source||''),url:String(v.url||''),published:String(v.published||''),beat:BEATS.some(b=>b.id===v.beat)?v.beat:'industry',defense:!!v.defense,defense_terms:Array.isArray(v.defense_terms)?v.defense_terms.map(String):[],tags:Array.isArray(v.tags)?v.tags.map(String):[],score:Number(v.score)||0})).sort((a,b)=>tsOf(b)-tsOf(a));
-    state.generated=String(data.generated||'');state.feeds=Array.isArray(data.feeds)?data.feeds:[];state.loaded=true;
-    render();renderMeta();
+    $('status').textContent='';
+    if(data.generated===state.generated){renderAll();return}
+    state.items=(Array.isArray(data.items)?data.items:[]).map(v=>({id:String(v.id||''),title:String(v.title||''),summary:String(v.summary||''),source:String(v.source||''),url:String(v.url||''),image:String(v.image||''),published:String(v.published||''),beat:BEATS.some(b=>b.id===v.beat)?v.beat:'industry',defense:!!v.defense,tags:Array.isArray(v.tags)?v.tags.map(String):[],score:Number(v.score)||0})).sort((a,b)=>tsOf(b)-tsOf(a));
+    state.generated=String(data.generated||'');state.loaded=true;
+    renderAll();
   }catch(e){
     state.loaded=true;
-    $('status').textContent=state.items.length?'Could not check for a new edition; showing the last one loaded.':'The news data could not be loaded ('+e.message+').';
-    render();
+    $('status').textContent=state.items.length?'Could not check for a new edition; showing the last one loaded.':'The news could not be loaded ('+e.message+').';
+    renderAll();
   }
 }
-$('core').addEventListener('click',e=>{const b=e.target.closest('.blk');if(!b)return;state.beat=state.beat===b.dataset.beat?'':b.dataset.beat;state.shown=PAGE;save();render()});
-$('all').addEventListener('click',()=>{state.beat='';state.lens=false;state.q='';$('q').value='';state.shown=PAGE;save();render()});
-$('lens').addEventListener('click',()=>{state.lens=!state.lens;state.shown=PAGE;save();render()});
-// Infinite scroll: when the end of the list comes within 600px of the screen, add the next page.
-const moreEl=$('more');
-const moreObs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&state.hasMore){state.shown+=PAGE;render();moreObs.unobserve(moreEl);moreObs.observe(moreEl)}},{rootMargin:'0px 0px 600px 0px'});
-moreObs.observe(moreEl);
-let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{state.q=e.target.value.trim().toLowerCase();state.shown=PAGE;render()},150)});
-render();load();
+renderAll();load();
 setInterval(()=>{if(!document.hidden)load()},5*6e4);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 }
