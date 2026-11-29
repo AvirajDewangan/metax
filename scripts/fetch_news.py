@@ -66,10 +66,10 @@ def similar(a: frozenset, b: frozenset) -> bool:
     return len(a & b) / len(a | b) >= 0.7
 
 
-def strip_google_suffix(title: str, source: str) -> tuple[str, str]:
+def strip_google_suffix(title: str, source: str, via_google: bool = False) -> tuple[str, str]:
     """Google News titles end with ' - Outlet'. Move the outlet into source."""
     m = re.match(r"^(.*) - ([^-]{2,60})$", title)
-    if source == "Google News" and m:
+    if m and (via_google or source.startswith("Google News")):
         return m.group(1).strip(), m.group(2).strip()
     return title, source
 
@@ -188,7 +188,7 @@ def build_items(cfg: dict, now: float) -> tuple[list, list]:
             title = clean_text(e.get("title") or "", 220)
             if not link.startswith("https://") or not title:
                 continue
-            title, source = strip_google_suffix(title, feed["name"])
+            title, source = strip_google_suffix(title, feed["name"], feed.get("via_google", False))
             body = clean_text(e.get("summary") or e.get("description") or "", 2000)
             beat, defense, tags, score, dterms = clf.classify(title, body, feed.get("beat"))
             if beat is None or (not feed.get("focus") and score == 0):

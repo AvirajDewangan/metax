@@ -26,14 +26,18 @@ feeds:
 
   # Defense electronics
   - {name: Breaking Defense, url: "https://breakingdefense.com/feed/", focus: false}
-  - {name: Military & Aerospace Electronics, url: "https://www.militaryaerospace.com/rss", focus: false, beat: defense}
+  - {name: Military & Aerospace Electronics, url: "https://news.google.com/rss/search?q=site:militaryaerospace.com+when:7d&hl=en-US&gl=US&ceid=US:en", focus: false, beat: defense, via_google: true}
+  - {name: Defense One, url: "https://www.defenseone.com/rss/technology/", focus: false, beat: defense}
 
   # Google News searches fill gaps for niche topics (titles link through Google News)
-  - {name: Google News, url: "https://news.google.com/rss/search?q=%22radiation-hardened%22+OR+%22rad-hard%22+OR+%22trusted+foundry%22+when:7d&hl=en-US&gl=US&ceid=US:en", focus: true, beat: defense}
-  - {name: Google News, url: "https://news.google.com/rss/search?q=semiconductor+(defense+OR+military+OR+Pentagon)+when:3d&hl=en-US&gl=US&ceid=US:en", focus: false, beat: defense}
-  - {name: Google News, url: "https://news.google.com/rss/search?q=(FPGA+OR+%22RISC-V%22)+when:3d&hl=en-US&gl=US&ceid=US:en", focus: true, beat: fpga}
-  - {name: Google News, url: "https://news.google.com/rss/search?q=(Synopsys+OR+Cadence+OR+%22Siemens+EDA%22)+when:3d&hl=en-US&gl=US&ceid=US:en", focus: true, beat: rtl}
-  - {name: Google News, url: "https://news.google.com/rss/search?q=semiconductor+India+when:3d&hl=en-IN&gl=IN&ceid=IN:en", focus: false, beat: industry}
+  - {name: "Google News: rad-hard & trusted foundry", url: "https://news.google.com/rss/search?q=%22radiation-hardened%22+OR+%22rad-hard%22+OR+%22trusted+foundry%22+when:7d&hl=en-US&gl=US&ceid=US:en", focus: true, beat: defense}
+  - {name: "Google News: chips & defense", url: "https://news.google.com/rss/search?q=semiconductor+(defense+OR+military+OR+Pentagon)+when:3d&hl=en-US&gl=US&ceid=US:en", focus: false, beat: defense}
+  - {name: "Google News: FPGA & RISC-V", url: "https://news.google.com/rss/search?q=(FPGA+OR+%22RISC-V%22)+when:3d&hl=en-US&gl=US&ceid=US:en", focus: true, beat: fpga}
+  - {name: "Google News: EDA", url: "https://news.google.com/rss/search?q=(Synopsys+OR+Cadence+OR+%22Siemens+EDA%22)+when:3d&hl=en-US&gl=US&ceid=US:en", focus: true, beat: rtl}
+  - {name: "Google News: India semiconductors", url: "https://news.google.com/rss/search?q=semiconductor+India+when:3d&hl=en-IN&gl=IN&ceid=IN:en", focus: false, beat: industry}
+
+# Feeds whose name starts with "Google News", or that set via_google: true, have the
+# " - Outlet" suffix moved from the headline into the source.
 
 # Keyword rules. Matching is case-insensitive on title + description, on word boundaries.
 # The beat with the highest score wins; title hits count double.
