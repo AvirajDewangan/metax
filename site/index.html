@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>metax: chip news</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a weekly trade paper for chip engineers, dense and ordered
+   IDEA the front page of a silicon trade weekly, its sections laid out like a die floorplan
+   PICTURE an SoC die with bond pads; each block is a news beat sized to its share of stories, click to filter
+   COLOUR white ground, ink #121212, red #e3120b for defense and the masthead tab, slate #2e6f8e for beats, pale #e3ecf0 panels
+   TYPE Source Serif 4 600 headlines + Inter text
+   LAYOUT laptop: masthead, die band, lead story beside defense lens column, then the feed; phone: stacked in that order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e9eef0);--mute:light-dark(#4a5258,#a7b3ba);--rule:light-dark(#d5dde1,#2a3a43);--panel:light-dark(#e3ecf0,#17252c);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#7cc0de);--die:light-dark(#c9d8df,#22343d);--pad:light-dark(#9fb3bd,#3b5461)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.serif{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em}
+header.band{padding-bottom:18px;border-bottom:1px solid var(--rule)}
+.mast{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 28px;justify-content:space-between}
+.tab{display:inline-block;background:var(--red);color:#fff;font:700 14px/1 Inter,sans-serif;padding:8px 12px 7px;margin-bottom:10px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0;text-wrap:balance}
+.dek{margin:6px 0 0;color:var(--mute);max-width:60ch}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tools input{font:16px Inter,sans-serif;height:44px;padding:0 14px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);width:min(300px,100%)}
+.tools input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.lens{font:600 15px Inter,sans-serif;height:44px;padding:0 16px;border:1px solid var(--red);background:var(--bg);color:var(--red);cursor:pointer}
+.lens[aria-pressed=true]{background:var(--red);color:#fff}
+.status{font-size:13px;color:var(--mute);margin-top:12px}
+.dieband{background:var(--panel)}
+.diehead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.diehead h2{font-size:22px;margin:0}
+.diehead button{font:500 14px Inter,sans-serif;background:none;border:0;color:var(--slate);cursor:pointer;min-height:44px;padding:0 4px;text-decoration:underline}
+.die{position:relative;padding:22px;background:var(--die);border-radius:4px;background-image:repeating-linear-gradient(90deg,var(--pad) 0 10px,transparent 10px 26px),repeating-linear-gradient(90deg,var(--pad) 0 10px,transparent 10px 26px),repeating-linear-gradient(0deg,var(--pad) 0 10px,transparent 10px 26px),repeating-linear-gradient(0deg,var(--pad) 0 10px,transparent 10px 26px);background-size:100% 9px,100% 9px,9px 100%,9px 100%;background-position:0 4px,0 calc(100% - 4px),4px 0,calc(100% - 4px) 0;background-repeat:no-repeat}
+.core{display:grid;gap:6px;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:minmax(120px,auto) minmax(120px,auto);grid-template-areas:"rtl emb fpga" "rtl ind def";min-height:280px}
+.blk{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px;text-align:left;padding:14px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;background-image:linear-gradient(color-mix(in srgb,var(--slate) 8%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--slate) 8%,transparent) 1px,transparent 1px);background-size:14px 14px}
+.blk:hover{border-color:var(--slate)}
+.blk[aria-pressed=true]{outline:3px solid var(--slate);outline-offset:-3px}
+.blk.def{border-color:color-mix(in srgb,var(--red) 50%,transparent)}
+.blk.def[aria-pressed=true]{outline-color:var(--red)}
+.blk .nm{font:600 15px Inter,sans-serif;display:flex;justify-content:space-between;gap:8px}
+.blk .ct{font:700 clamp(28px,3.4vw,40px)/1 "Source Serif 4",Georgia,serif;color:var(--slate)}
+.blk.def .ct{color:var(--red)}
+.blk .hl{font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.blk .meter{height:4px;background:var(--rule)}.blk .meter i{display:block;height:100%;background:var(--slate)}.blk.def .meter i{background:var(--red)}
+.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px;align-items:start}
+.lead .kick,.card .kick{font:600 13px Inter,sans-serif;color:var(--slate)}
+.kick.d{color:var(--red)}
+.lead h2{font-size:clamp(30px,3.6vw,44px);line-height:1.08;margin:6px 0 12px;text-wrap:balance}
+.lead h2 a,.card h3 a{text-decoration:none}.lead h2 a:hover,.card h3 a:hover{text-decoration:underline}
+.lead p{font-size:17px;max-width:68ch;margin:0 0 12px}
+.meta{font-size:13px;color:var(--mute)}
+.angle{border-left:3px solid var(--red);padding:8px 0 8px 14px;margin:14px 0 0;font-size:15px}
+.angle b{color:var(--red);font-weight:600}
+aside h2{font-size:22px;margin:0 0 4px;color:var(--red)}
+aside .sub{font-size:13px;color:var(--mute);margin:0 0 10px}
+aside ol{list-style:none;margin:0;padding:0}
+aside li{padding:12px 0;border-top:1px solid var(--rule)}
+aside li a{font:600 16px/1.3 "Source Serif 4",Georgia,serif;text-decoration:none}
+aside li a:hover{text-decoration:underline}
+aside li p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.feedhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-top:2px solid var(--ink);padding-top:12px;margin-bottom:8px}
+.feedhead h2{font-size:26px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:0 28px}
+.card{padding:16px 0 18px;border-bottom:1px solid var(--rule)}
+.card h3{font:600 19px/1.25 "Source Serif 4",Georgia,serif;margin:4px 0 8px;letter-spacing:-.01em}
+.card p{margin:0 0 8px;font-size:15px}
+.card .angle{font-size:14px;margin-top:8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tags span{font-size:13px;background:var(--panel);padding:2px 8px}
+.empty{padding:28px 0;color:var(--mute)}
+footer{background:var(--panel);font-size:14px;color:var(--mute)}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 40px}
+footer h3{font:600 16px Inter,sans-serif;color:var(--ink);margin:0 0 6px}
+footer p{margin:0 0 8px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.core{grid-template-columns:1fr 1fr;grid-template-areas:"rtl rtl" "emb fpga" "ind def";min-height:0}.blk{padding:12px}.die{padding:16px}.blk .hl{display:none}.blk .nm .meta{display:none}}
+@media(prefers-reduced-motion:no-preference){.blk .meter i{transition:width .5s ease}}
+</style>
+<style>
+.more{display:block;margin:24px auto 0;font:600 15px Inter,sans-serif;min-height:44px;padding:0 22px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.more:hover{background:var(--panel)}
+.more[hidden]{display:none}
+.fresh{display:inline-block;font:600 12px Inter,sans-serif;color:#fff;background:var(--slate);padding:1px 6px;margin-left:6px;vertical-align:2px}
+.dterms{font-size:13px;color:var(--red);margin-top:6px}
+.feeds{width:100%;border-collapse:collapse;font-size:13px}
+.feeds td,.feeds th{text-align:left;padding:4px 8px 4px 0;border-bottom:1px solid var(--rule);font-weight:400}
+.feeds th{font-weight:600;color:var(--ink)}
+.feeds .bad{color:var(--red)}
+.feeds td.n{text-align:right;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="mast">
+    <div>
+      <span class="tab">metax</span>
+      <h1 class="serif">RTL, embedded and the chips behind defense</h1>
+      <p class="dek">Live headlines from chip-design, embedded and defense-electronics sources, sorted by beat and refreshed every 30 minutes.</p>
+    </div>
+    <div class="tools">
+      <label for="q" style="position:absolute;left:-9999px">Search stories</label>
+      <input id="q" type="search" placeholder="Search: RISC-V, rad-hard, Agilex…" autocomplete="off">
+      <button id="lens" class="lens" aria-pressed="false" type="button">Defense lens</button>
+    </div>
+  </div>
+  <div class="status" id="status" aria-live="polite">Loading the latest stories…</div>
+</div></header>
+
+<section class="band dieband" aria-label="News beats"><div class="wrap">
+  <div class="diehead"><h2 class="serif">The floorplan: last 7 days by beat</h2><button id="all" type="button">Show every beat</button></div>
+  <div class="die"><div class="core" id="core"></div></div>
+</div></section>
+
+<main class="band"><div class="wrap">
+  <div class="top">
+    <article class="lead" id="lead"></article>
+    <aside aria-label="Defense lens">
+      <h2 class="serif">Defense lens</h2>
+      <p class="sub">Newest stories that mention military, space or trusted-supply terms.</p>
+      <ol id="dlist"></ol>
+    </aside>
+  </div>
+  <div style="height:36px"></div>
+  <div class="feedhead"><h2 class="serif" id="feedtitle">All stories</h2><span class="meta" id="count"></span></div>
+  <div class="grid" id="feed"></div>
+  <button class="more" id="more" type="button" hidden>Show more stories</button>
+</div></main>
+
+<footer class="band"><div class="wrap cols">
+  <div><h3>How it updates</h3><p>A GitHub Actions job reads the RSS feeds every 30 minutes, sorts each story into a beat by keyword and publishes the result. Headlines and teasers are the sources' own; every story links to the original.</p><p>The page checks for a new edition every 5 minutes while it is open.</p></div>
+  <div><h3>Beats</h3><p>RTL &amp; EDA: design, verification, synthesis, P&amp;R tools. Embedded: MCUs, MPUs, RTOS. FPGA &amp; RISC-V: programmable logic and open cores. Industry: fabs, memory, trade. Defense: rad-hard, trusted supply, military programs.</p><p>The defense lens is keyword-based, so treat it as a pointer, not an assessment.</p></div>
+  <div><h3>Sources</h3><details><summary id="feedsum">Feed status</summary><div class="scroll"><table class="feeds"><thead><tr><th>Source</th><th class="n">Items</th><th class="n">Kept</th><th>Status</th></tr></thead><tbody id="feeds"></tbody></table></div></details></div>
+</div></footer>
+
+<script>
+{
+const BEATS=[
+  {id:'rtl',name:'RTL & EDA'},
+  {id:'embedded',name:'Embedded & MCU',area:'emb'},
+  {id:'fpga',name:'FPGA & RISC-V'},
+  {id:'industry',name:'Industry & trade',area:'ind'},
+  {id:'defense',name:'Defense',area:'def'}
+];
+const PAGE=60,DAY=864e5;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>typeof u==='string'&&u.startsWith('https://')?u:'';
+const beatName=id=>(BEATS.find(b=>b.id===id)||{name:id}).name;
+const tsOf=a=>{const t=Date.parse(a.published);return isNaN(t)?0:t};
+const ago=t=>{if(!t)return '';const m=Math.round((Date.now()-t)/6e4);if(m<1)return 'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';return new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+let saved={};
+try{saved=JSON.parse(localStorage.getItem('sd-live')||'{}')}catch(e){}
+const state={beat:saved.beat||'',lens:!!saved.lens,q:'',items:[],generated:'',feeds:[],shown:PAGE,loaded:false,etag:''};
+const save=()=>{try{localStorage.setItem('sd-live',JSON.stringify({beat:state.beat,lens:state.lens}))}catch(e){}};
+const kick=a=>`<span class="kick${a.beat==='defense'?' d':''}">${esc(beatName(a.beat))}</span>${Date.now()-tsOf(a)<3*36e5?'<span class="fresh">New</span>':''}`;
+const link=(a,inner)=>{const u=safeUrl(a.url);return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${inner}</a>`:inner};
+const dterms=a=>a.defense&&a.beat!=='defense'&&(a.defense_terms||[]).length?`<div class="dterms">Defense link: ${a.defense_terms.map(esc).join(', ')}</div>`:'';
+function matches(a){
+  if(state.beat&&a.beat!==state.beat)return false;
+  if(state.lens&&!a.defense)return false;
+  if(state.q){const s=(a.title+' '+a.summary+' '+(a.tags||[]).join(' ')+' '+a.source).toLowerCase();if(!s.includes(state.q))return false}
+  return true;
+}
+function renderDie(){
+  const week=state.items.filter(a=>Date.now()-tsOf(a)<7*DAY),total=week.length||1;
+  $('core').innerHTML=BEATS.map(b=>{
+    const list=week.filter(a=>a.beat===b.id),n=list.length,pct=Math.round(n/total*100);
+    return `<button type="button" class="blk${b.id==='defense'?' def':''}" style="grid-area:${b.area||b.id}" data-beat="${b.id}" aria-pressed="${state.beat===b.id}">
+      <span class="nm"><span>${esc(b.name)}</span><span class="meta">${pct}%</span></span>
+      <span class="ct">${n}</span>
+      <span class="hl">${list[0]?esc(list[0].title):'No stories this week'}</span>
+      <span class="meter"><i style="width:${pct}%"></i></span></button>`}).join('');
+}
+function pickLead(list){
+  const recent=list.filter(a=>Date.now()-tsOf(a)<DAY);
+  const pool=recent.length?recent:list.slice(0,10);
+  return pool.reduce((best,a)=>!best||(a.score||0)>(best.score||0)?a:best,null);
+}
+function render(){
+  renderDie();
+  $('lens').setAttribute('aria-pressed',state.lens);
+  const list=state.items.filter(matches);
+  const lead=pickLead(list);
+  $('lead').innerHTML=lead?`${kick(lead)}<h2 class="serif">${link(lead,esc(lead.title))}</h2>${lead.summary?`<p>${esc(lead.summary)}</p>`:''}<div class="meta">${esc(lead.source)} · ${esc(ago(tsOf(lead)))}</div>${dterms(lead)}`:
+    `<p class="empty">${state.loaded?'No stories match this view. Try another beat or clear the search.':'Stories will appear here once the feed loads.'}</p>`;
+  const d=state.items.filter(a=>a.defense&&(!state.q||matches({...a,beat:state.beat||a.beat})));
+  $('dlist').innerHTML=d.slice(0,7).map(a=>`<li>${link(a,esc(a.title))}<p>${esc(a.source)} · ${esc(ago(tsOf(a)))}</p></li>`).join('')||'<li class="meta">No defense-related stories yet.</li>';
+  const rest=list.filter(a=>a!==lead);
+  $('feed').innerHTML=rest.slice(0,state.shown).map(a=>`<article class="card">${kick(a)}<h3>${link(a,esc(a.title))}</h3>${a.summary?`<p>${esc(a.summary)}</p>`:''}<div class="meta">${esc(a.source)} · ${esc(ago(tsOf(a)))}</div>${dterms(a)}${(a.tags||[]).length?`<div class="tags">${a.tags.slice(0,4).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</article>`).join('')||(lead?'':'<p class="empty">Nothing here yet.</p>');
+  $('more').hidden=rest.length<=state.shown;
+  const parts=[state.beat?beatName(state.beat):'All stories'];if(state.lens)parts.push('defense lens');
+  $('feedtitle').textContent=parts.join(', ');
+  $('count').textContent=`${list.length} of ${state.items.length} stories`;
+}
+function renderMeta(){
+  const g=Date.parse(state.generated);
+  const ok=state.feeds.filter(f=>f.ok).length;
+  $('status').textContent=state.items.length?`Updated ${ago(g)} from ${ok} of ${state.feeds.length} sources · ${state.items.length} stories in the last 30 days`:'No stories yet. The first update runs within 30 minutes of setup.';
+  $('feedsum').textContent=`Feed status (${ok}/${state.feeds.length} working)`;
+  $('feeds').innerHTML=state.feeds.map(f=>`<tr><td>${esc(f.name)}</td><td class="n">${esc(f.items)}</td><td class="n">${esc(f.kept??0)}</td><td class="${f.ok?'':'bad'}">${f.ok?'OK':esc(f.error||'failed')}</td></tr>`).join('');
+}
+async function load(){
+  try{
+    const r=await fetch('data/news.json',{cache:'no-cache'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const data=await r.json();
+    if(data.generated===state.generated){render();renderMeta();return}
+    state.items=(Array.isArray(data.items)?data.items:[]).map(v=>({id:String(v.id||''),title:String(v.title||''),summary:String(v.summary||''),source:String(v.source||''),url:String(v.url||''),published:String(v.published||''),beat:BEATS.some(b=>b.id===v.beat)?v.beat:'industry',defense:!!v.defense,defense_terms:Array.isArray(v.defense_terms)?v.defense_terms.map(String):[],tags:Array.isArray(v.tags)?v.tags.map(String):[],score:Number(v.score)||0})).sort((a,b)=>tsOf(b)-tsOf(a));
+    state.generated=String(data.generated||'');state.feeds=Array.isArray(data.feeds)?data.feeds:[];state.loaded=true;
+    render();renderMeta();
+  }catch(e){
+    state.loaded=true;
+    $('status').textContent=state.items.length?'Could not check for a new edition; showing the last one loaded.':'The news data could not be loaded ('+e.message+').';
+    render();
+  }
+}
+$('core').addEventListener('click',e=>{const b=e.target.closest('.blk');if(!b)return;state.beat=state.beat===b.dataset.beat?'':b.dataset.beat;state.shown=PAGE;save();render()});
+$('all').addEventListener('click',()=>{state.beat='';state.lens=false;state.q='';$('q').value='';state.shown=PAGE;save();render()});
+$('lens').addEventListener('click',()=>{state.lens=!state.lens;state.shown=PAGE;save();render()});
+$('more').addEventListener('click',()=>{state.shown+=PAGE;render()});
+let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{state.q=e.target.value.trim().toLowerCase();state.shown=PAGE;render()},150)});
+render();load();
+setInterval(()=>{if(!document.hidden)load()},5*6e4);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}
+</script>
+</body>
+</html>

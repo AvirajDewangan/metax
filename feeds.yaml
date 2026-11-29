@@ -1,0 +1,210 @@
+# metax: feed list and sorting rules.
+# Edit this file to add or remove sources, or to tune what counts as each beat.
+#
+# Each feed:
+#   name:  shown on the site as the source
+#   url:   RSS or Atom URL
+#   beat:  optional default beat when no keyword rule matches
+#   focus: true  = specialist chip/embedded source, keep everything it publishes
+#          false = general source, keep an item only if it matches a beat keyword
+
+feeds:
+  # Chip design, EDA, verification
+  - {name: Semiconductor Engineering, url: "https://semiengineering.com/feed/", focus: true, beat: industry}
+  - {name: SemiWiki, url: "https://semiwiki.com/feed/", focus: true, beat: rtl}
+  - {name: EE Journal, url: "https://www.eejournal.com/feed/", focus: true, beat: rtl}
+  - {name: EE Times, url: "https://www.eetimes.com/feed/", focus: false}
+  - {name: Electronics Weekly, url: "https://www.electronicsweekly.com/feed/", focus: false}
+  - {name: eeNews Europe, url: "https://www.eenewseurope.com/en/feed/", focus: false}
+
+  # Embedded, MCU, FPGA, RISC-V
+  - {name: CNX Software, url: "https://www.cnx-software.com/feed/", focus: true, beat: embedded}
+  - {name: Embedded.com, url: "https://www.embedded.com/feed/", focus: true, beat: embedded}
+  - {name: EDN, url: "https://www.edn.com/feed/", focus: false}
+  - {name: RISC-V International, url: "https://riscv.org/feed/", focus: true, beat: fpga}
+  - {name: Hackaday, url: "https://hackaday.com/blog/feed/", focus: false}
+
+  # Defense electronics
+  - {name: Breaking Defense, url: "https://breakingdefense.com/feed/", focus: false}
+  - {name: Military & Aerospace Electronics, url: "https://www.militaryaerospace.com/rss", focus: false, beat: defense}
+
+  # Google News searches fill gaps for niche topics (titles link through Google News)
+  - {name: Google News, url: "https://news.google.com/rss/search?q=%22radiation-hardened%22+OR+%22rad-hard%22+OR+%22trusted+foundry%22+when:7d&hl=en-US&gl=US&ceid=US:en", focus: true, beat: defense}
+  - {name: Google News, url: "https://news.google.com/rss/search?q=semiconductor+(defense+OR+military+OR+Pentagon)+when:3d&hl=en-US&gl=US&ceid=US:en", focus: false, beat: defense}
+  - {name: Google News, url: "https://news.google.com/rss/search?q=(FPGA+OR+%22RISC-V%22)+when:3d&hl=en-US&gl=US&ceid=US:en", focus: true, beat: fpga}
+  - {name: Google News, url: "https://news.google.com/rss/search?q=(Synopsys+OR+Cadence+OR+%22Siemens+EDA%22)+when:3d&hl=en-US&gl=US&ceid=US:en", focus: true, beat: rtl}
+  - {name: Google News, url: "https://news.google.com/rss/search?q=semiconductor+India+when:3d&hl=en-IN&gl=IN&ceid=IN:en", focus: false, beat: industry}
+
+# Keyword rules. Matching is case-insensitive on title + description, on word boundaries.
+# The beat with the highest score wins; title hits count double.
+beats:
+  rtl:
+    - RTL
+    - SystemVerilog
+    - Verilog
+    - VHDL
+    - UVM
+    - formal verification
+    - equivalence check
+    - verification IP
+    - testbench
+    - emulation
+    - EDA
+    - Synopsys
+    - Cadence
+    - Siemens EDA
+    - Keysight EDA
+    - Innovus
+    - Fusion Compiler
+    - place and route
+    - timing closure
+    - static timing
+    - synthesis
+    - high-level synthesis
+    - HLS
+    - Catapult
+    - Yosys
+    - OpenROAD
+    - tapeout
+    - tape-out
+    - chiplet
+    - UCIe
+    - design IP
+    - PDK
+  embedded:
+    - microcontroller
+    - MCU
+    - MPU
+    - STM32
+    - ESP32
+    - Cortex-M
+    - Cortex-A
+    - Cortex-R
+    - RTOS
+    - Zephyr
+    - FreeRTOS
+    - embedded Linux
+    - Yocto
+    - firmware
+    - bootloader
+    - SoM
+    - single board computer
+    - Raspberry Pi
+    - Nordic
+    - Renesas
+    - NXP
+    - Microchip
+    - Espressif
+    - edge AI
+    - TinyML
+    - NPU
+    - SoC
+    - processor
+  fpga:
+    - FPGA
+    - SoC FPGA
+    - adaptive SoC
+    - Versal
+    - Zynq
+    - Kintex
+    - Artix
+    - Spartan
+    - Agilex
+    - Cyclone
+    - MAX 10
+    - Quartus
+    - Vivado
+    - Altera
+    - Lattice
+    - PolarFire
+    - Efinix
+    - Achronix
+    - eFPGA
+    - RISC-V
+    - SiFive
+    - Andes
+    - soft core
+  industry:
+    - foundry
+    - fab
+    - TSMC
+    - Samsung Foundry
+    - Intel Foundry
+    - GlobalFoundries
+    - SMIC
+    - UMC
+    - wafer
+    - 2nm
+    - 3nm
+    - HBM
+    - DRAM
+    - NAND
+    - advanced packaging
+    - CoWoS
+    - substrate
+    - lithography
+    - EUV
+    - ASML
+    - CHIPS Act
+    - export control
+    - export controls
+    - tariff
+    - semiconductor sales
+    - acquisition
+    - earnings
+    - ISM
+    - India Semiconductor Mission
+  defense:
+    - defense
+    - defence
+    - military
+    - Pentagon
+    - DoD
+    - Department of War
+    - DARPA
+    - DMEA
+    - trusted foundry
+    - radiation-hardened
+    - rad-hard
+    - radiation tolerant
+    - space-grade
+    - space qualified
+    - QML
+    - MIL-STD
+    - ITAR
+    - missile
+    - electronic warfare
+    - SIGINT
+    - DRDO
+    - Bharat Electronics
+    - Hindustan Aeronautics
+    - CNSA 2.0
+    - Lockheed
+    - Northrop
+    - Raytheon
+    - BAE Systems
+    - L3Harris
+    - Anduril
+
+# Weaker hints: these alone are not enough (radar is also automotive, satellites are also TV),
+# but three of them on a chip story, or one with any defense keyword above, mark a story as defense-relevant.
+defense_weak:
+  - radar
+  - satellite
+  - space
+  - avionics
+  - aerospace
+  - GaN
+  - drone
+  - UAV
+  - secure boot
+  - post-quantum
+  - supply chain
+  - sovereign
+
+# Short or ambiguous words that only count when they appear in the title.
+title_only: [ISM, HLS, MPU, NPU, SoM, fab, EDA, space, Andes]
+
+# How long to keep stories, and the maximum archive size.
+keep_days: 30
+max_items: 600

@@ -1,0 +1,69 @@
+name: Update news
+
+on:
+  schedule:
+    # Every 30 minutes (UTC). GitHub may start scheduled runs a few minutes late.
+    - cron: "7,37 * * * *"
+  workflow_dispatch: {}   # "Run workflow" button for a manual refresh
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        run: python tests/test_fetch.py
+
+      - name: Download the last published edition
+        # Keeps older stories in the archive after they drop off the feeds.
+        # The first run has nothing to download, which is fine.
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          REPO="${GITHUB_REPOSITORY#*/}"
+          if [ -n "$SITE_URL" ]; then BASE="${SITE_URL%/}";
+          elif [ "$REPO" = "$OWNER.github.io" ]; then BASE="https://$OWNER.github.io";
+          else BASE="https://$OWNER.github.io/$REPO"; fi
+          echo "Fetching $BASE/data/news.json"
+          curl -fsSL --max-time 30 "$BASE/data/news.json" -o prev.json || echo '{}' > prev.json
+
+      - name: Fetch feeds
+        run: python scripts/fetch_news.py --config feeds.yaml --previous prev.json --out site/data/news.json
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,4 @@
+__pycache__/
+prev.json
+site/data/news.json
+.venv/
