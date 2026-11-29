@@ -21,7 +21,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
+from urllib.request import Request, urlopen
 
 import feedparser
 import yaml
@@ -173,6 +174,58 @@ def entry_image(e) -> str:
     return ""
 
 
+META_RX = re.compile(r"<meta\b[^>]*>", re.I)
+ATTR_RX = re.compile(r"""([a-zA-Z:_-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
+OG_KEYS = ("og:image:secure_url", "og:image", "twitter:image", "twitter:image:src")
+
+
+def parse_og_image(page: str, base: str) -> str:
+    """Return the page's social preview image (og:image, then twitter:image) as an https URL, or ''."""
+    found = {}
+    for tag in META_RX.findall(page[:300_000]):
+        attrs = {k.lower(): (a if a else b) for k, a, b in ATTR_RX.findall(tag)}
+        key = (attrs.get("property") or attrs.get("name") or "").lower()
+        if key in OG_KEYS and attrs.get("content") and key not in found:
+            found[key] = attrs["content"]
+    for key in OG_KEYS:
+        if key not in found:
+            continue
+        url = urljoin(base, html.unescape(found[key].strip()))
+        if url.startswith("http://"):
+            url = "https://" + url[len("http://"):]
+        if url.startswith("https://") and not re.search(r"(logo|favicon|placeholder)[^/]*\.(png|svg|jpe?g|webp)$", url, re.I):
+            return url[:500]
+    return ""
+
+
+def fetch_og_image(url: str) -> str:
+    if "news.google.com" in url:
+        return ""  # Google News links are redirects that need JavaScript; use generated art
+    try:
+        req = Request(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) metax-news/1.0", "Accept": "text/html"})
+        with urlopen(req, timeout=8) as r:
+            if "html" not in (r.headers.get("Content-Type") or ""):
+                return ""
+            page = r.read(300_000).decode("utf-8", "ignore")
+            return parse_og_image(page, r.geturl())
+    except Exception:
+        return ""
+
+
+def fill_images(items: list, limit: int = 60) -> int:
+    """Look up preview images for stories that have none yet, once per story."""
+    todo = [i for i in items if not i.get("image") and not i.get("img_tried")][:limit]
+    if not todo:
+        return 0
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        found = list(pool.map(lambda i: fetch_og_image(i["url"]), todo))
+    for item, img in zip(todo, found):
+        item["img_tried"] = True
+        if img:
+            item["image"] = img
+    return sum(1 for f in found if f)
+
+
 def entry_time(e) -> float | None:
     for key in ("published_parsed", "updated_parsed", "created_parsed"):
         t = e.get(key)
@@ -221,6 +274,10 @@ def build_items(cfg: dict, now: float) -> tuple[list, list]:
             title, source = strip_google_suffix(title, feed["name"], feed.get("via_google", False))
             body = clean_text(e.get("summary") or e.get("description") or "", 2000)
             beat, defense, tags, score, dterms = clf.classify(title, body, feed.get("beat"))
+            teaser = clean_text(body, 320)
+            tk = title_key(title)
+            if tk and len(title_key(teaser) - tk - title_key(source)) <= 2:
+                teaser = ""  # e.g. Google News: description is just "<headline> <outlet>"
             if beat is None or (not feed.get("focus") and score == 0):
                 continue  # off-topic item from a general feed
             ts = entry_time(e) or now
@@ -229,7 +286,7 @@ def build_items(cfg: dict, now: float) -> tuple[list, list]:
             items.append({
                 "id": hashlib.sha1(norm_url(link).encode()).hexdigest()[:12],
                 "title": title,
-                "summary": clean_text(body, 320),
+                "summary": teaser,
                 "source": source,
                 "url": link,
                 "image": entry_image(e),
@@ -257,6 +314,10 @@ def merge(new: list, previous: list, keep_days: int, max_items: int, now: float)
     for item in new:
         old = by_id.get(item["id"])
         item["first_seen"] = old.get("first_seen", item["published"]) if old else datetime.fromtimestamp(now, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        if old and not item.get("image") and old.get("image"):
+            item["image"] = old["image"]
+        if old and old.get("img_tried"):
+            item["img_tried"] = True
         by_id[item["id"]] = item
 
     def ts(i):
@@ -299,6 +360,7 @@ def main(argv=None) -> int:
     ap.add_argument("--config", default="feeds.yaml")
     ap.add_argument("--previous", default=None)
     ap.add_argument("--out", default="site/data/news.json")
+    ap.add_argument("--no-images", action="store_true", help="skip looking up preview images on article pages")
     args = ap.parse_args(argv)
 
     cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
@@ -306,6 +368,7 @@ def main(argv=None) -> int:
     fresh, statuses = build_items(cfg, now)
     previous = load_previous(args.previous)
     items = merge(fresh, previous, cfg.get("keep_days", 30), cfg.get("max_items", 600), now)
+    found = 0 if args.no_images else fill_images(items, cfg.get("image_lookups_per_run", 60))
 
     out = {
         "generated": datetime.fromtimestamp(now, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -317,7 +380,7 @@ def main(argv=None) -> int:
     Path(args.out).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 
     ok = sum(1 for s in statuses if s["ok"])
-    print(f"{len(fresh)} relevant items from {ok}/{len(statuses)} feeds; archive now {len(items)} stories")
+    print(f"{len(fresh)} relevant items from {ok}/{len(statuses)} feeds; archive now {len(items)} stories; {found} new preview images")
     for s in statuses:
         if not s["ok"]:
             print(f"  feed failed: {s['name']} <{s['url']}> {s['error']}")

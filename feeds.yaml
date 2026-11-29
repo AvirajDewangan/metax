@@ -209,6 +209,10 @@ defense_weak:
 # Short or ambiguous words that only count when they appear in the title.
 title_only: [ISM, HLS, MPU, NPU, SoM, fab, EDA, space, Andes]
 
+# Preview images: each run opens up to this many new article pages to read their
+# og:image. Each page is tried once; Google News links get generated artwork instead.
+image_lookups_per_run: 60
+
 # How long to keep stories, and the maximum archive size.
 keep_days: 30
 max_items: 600
