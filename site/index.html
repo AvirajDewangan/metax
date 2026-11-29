@@ -32,7 +32,8 @@ h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0;text-wrap:balance}
 .tools input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
 .lens{font:600 15px Inter,sans-serif;height:44px;padding:0 16px;border:1px solid var(--red);background:var(--bg);color:var(--red);cursor:pointer}
 .lens[aria-pressed=true]{background:var(--red);color:#fff}
-.status{font-size:13px;color:var(--mute);margin-top:12px}
+.status{font-size:13px;color:var(--red);margin-top:12px}
+.status:empty{display:none}
 .dieband{background:var(--panel)}
 .diehead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .diehead h2{font-size:22px;margin:0}
@@ -84,9 +85,9 @@ footer p{margin:0 0 8px}
 @media(prefers-reduced-motion:no-preference){.blk .meter i{transition:width .5s ease}}
 </style>
 <style>
-.more{display:block;margin:24px auto 0;font:600 15px Inter,sans-serif;min-height:44px;padding:0 22px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
-.more:hover{background:var(--panel)}
-.more[hidden]{display:none}
+.more{height:1px;margin-top:24px}
+.loading{text-align:center;font-size:13px;color:var(--mute);padding:16px 0 0}
+.loading[hidden]{display:none}
 .fresh{display:inline-block;font:600 12px Inter,sans-serif;color:#fff;background:var(--slate);padding:1px 6px;margin-left:6px;vertical-align:2px}
 .dterms{font-size:13px;color:var(--red);margin-top:6px}
 .feeds{width:100%;border-collapse:collapse;font-size:13px}
@@ -111,7 +112,7 @@ details summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px}
       <button id="lens" class="lens" aria-pressed="false" type="button">Defense lens</button>
     </div>
   </div>
-  <div class="status" id="status" aria-live="polite">Loading the latest stories…</div>
+  <div class="status" id="status" aria-live="polite"></div>
 </div></header>
 
 <section class="band dieband" aria-label="News beats"><div class="wrap">
@@ -131,13 +132,13 @@ details summary{cursor:pointer;color:var(--ink);font-weight:600;min-height:32px}
   <div style="height:36px"></div>
   <div class="feedhead"><h2 class="serif" id="feedtitle">All stories</h2><span class="meta" id="count"></span></div>
   <div class="grid" id="feed"></div>
-  <button class="more" id="more" type="button" hidden>Show more stories</button>
+  <div class="more" id="more" aria-hidden="true"></div>
+  <p class="loading" id="loading" hidden>Loading more stories…</p>
 </div></main>
 
 <footer class="band"><div class="wrap cols">
   <div><h3>How it updates</h3><p>A GitHub Actions job reads the RSS feeds every 30 minutes, sorts each story into a beat by keyword and publishes the result. Headlines and teasers are the sources' own; every story links to the original.</p><p>The page checks for a new edition every 5 minutes while it is open.</p></div>
   <div><h3>Beats</h3><p>RTL &amp; EDA: design, verification, synthesis, P&amp;R tools. Embedded: MCUs, MPUs, RTOS. FPGA &amp; RISC-V: programmable logic and open cores. Industry: fabs, memory, trade. Defense: rad-hard, trusted supply, military programs.</p><p>The defense lens is keyword-based, so treat it as a pointer, not an assessment.</p></div>
-  <div><h3>Sources</h3><details><summary id="feedsum">Feed status</summary><div class="scroll"><table class="feeds"><thead><tr><th>Source</th><th class="n">Items</th><th class="n">Kept</th><th>Status</th></tr></thead><tbody id="feeds"></tbody></table></div></details></div>
 </div></footer>
 
 <script>
@@ -195,18 +196,13 @@ function render(){
   $('dlist').innerHTML=d.slice(0,7).map(a=>`<li>${link(a,esc(a.title))}<p>${esc(a.source)} · ${esc(ago(tsOf(a)))}</p></li>`).join('')||'<li class="meta">No defense-related stories yet.</li>';
   const rest=list.filter(a=>a!==lead);
   $('feed').innerHTML=rest.slice(0,state.shown).map(a=>`<article class="card">${kick(a)}<h3>${link(a,esc(a.title))}</h3>${a.summary?`<p>${esc(a.summary)}</p>`:''}<div class="meta">${esc(a.source)} · ${esc(ago(tsOf(a)))}</div>${dterms(a)}${(a.tags||[]).length?`<div class="tags">${a.tags.slice(0,4).map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</article>`).join('')||(lead?'':'<p class="empty">Nothing here yet.</p>');
-  $('more').hidden=rest.length<=state.shown;
+  state.hasMore=rest.length>state.shown;
+  $('loading').hidden=!state.hasMore;
   const parts=[state.beat?beatName(state.beat):'All stories'];if(state.lens)parts.push('defense lens');
   $('feedtitle').textContent=parts.join(', ');
   $('count').textContent=`${list.length} of ${state.items.length} stories`;
 }
-function renderMeta(){
-  const g=Date.parse(state.generated);
-  const ok=state.feeds.filter(f=>f.ok).length;
-  $('status').textContent=state.items.length?`Updated ${ago(g)} from ${ok} of ${state.feeds.length} sources · ${state.items.length} stories in the last 30 days`:'No stories yet. The first update runs within 30 minutes of setup.';
-  $('feedsum').textContent=`Feed status (${ok}/${state.feeds.length} working)`;
-  $('feeds').innerHTML=state.feeds.map(f=>`<tr><td>${esc(f.name)}</td><td class="n">${esc(f.items)}</td><td class="n">${esc(f.kept??0)}</td><td class="${f.ok?'':'bad'}">${f.ok?'OK':esc(f.error||'failed')}</td></tr>`).join('');
-}
+function renderMeta(){$('status').textContent=''}
 async function load(){
   try{
     const r=await fetch('data/news.json',{cache:'no-cache'});
@@ -225,7 +221,10 @@ async function load(){
 $('core').addEventListener('click',e=>{const b=e.target.closest('.blk');if(!b)return;state.beat=state.beat===b.dataset.beat?'':b.dataset.beat;state.shown=PAGE;save();render()});
 $('all').addEventListener('click',()=>{state.beat='';state.lens=false;state.q='';$('q').value='';state.shown=PAGE;save();render()});
 $('lens').addEventListener('click',()=>{state.lens=!state.lens;state.shown=PAGE;save();render()});
-$('more').addEventListener('click',()=>{state.shown+=PAGE;render()});
+// Infinite scroll: when the end of the list comes within 600px of the screen, add the next page.
+const moreEl=$('more');
+const moreObs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&state.hasMore){state.shown+=PAGE;render();moreObs.unobserve(moreEl);moreObs.observe(moreEl)}},{rootMargin:'0px 0px 600px 0px'});
+moreObs.observe(moreEl);
 let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{state.q=e.target.value.trim().toLowerCase();state.shown=PAGE;render()},150)});
 render();load();
 setInterval(()=>{if(!document.hidden)load()},5*6e4);
