@@ -1,0 +1,23 @@
+{
+  "name": "metax: chip news",
+  "short_name": "metax",
+  "description": "Semiconductor, RTL, embedded and FPGA news with a defense lens.",
+  "id": "./",
+  "start_url": "./?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#141413",
+  "theme_color": "#141413",
+  "categories": ["news", "technology"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Defense lens", "url": "./?lens=1", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "RTL & EDA", "url": "./?beat=rtl", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]},
+    {"name": "FPGA & RISC-V", "url": "./?beat=fpga", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192"}]}
+  ]
+}
